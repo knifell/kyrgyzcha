@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Генератор вывески: кыргызча + русский</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="sign.js"></script>
+</head>
+<body class="gen">
+<header class="top"><a class="logo" href="index.html"><span class="mark">Кы</span>Кыргызча — оңой</a><a class="btn small" href="index.html#order">Заказать проверку</a></header>
+<main class="gen-main">
+  <section class="gen-form">
+    <h1>Вывеска на двух языках</h1>
+    <p class="muted">Кыргызский — сверху и крупнее, русский — ниже. Скачайте картинку для печати или Instagram.</p>
+    <label>Текст на кыргызском (сверху)<input id="kg" value="Дарыкана"></label>
+    <label>Текст на русском (снизу)<input id="ru" value="Аптека"></label>
+    <label>Дополнительная строка (часы, слоган)<input id="sub" value="Күн сайын 8:00–22:00 · Ежедневно 8:00–22:00"></label>
+    <div class="row2">
+      <label>Стиль<select id="style"><option value="green">Зелёный</option><option value="dark">Тёмно-синий</option><option value="light">Светлый</option><option value="red">Красный</option><option value="pink">Розовый</option></select></label>
+      <label>Формат<select id="size"><option value="1600x600">Вывеска 8:3</option><option value="1080x1080">Instagram 1:1</option><option value="1080x1920">Сторис 9:16</option><option value="2400x600">Длинный баннер 4:1</option></select></label>
+    </div>
+    <button class="btn" id="dl">Скачать PNG</button>
+    <p class="note">⚠️ Машинный перевод часто ошибается. Перед печатью текст должен проверить носитель языка —
+      <a href="index.html#order">закажите проверку</a>. Текст наружной рекламы согласовывается с мэрией/айыл окмоту.</p>
+  </section>
+  <section class="gen-preview"><canvas id="cv"></canvas></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function render() {
+  const [w, h] = $("size").value.split("x").map(Number);
+  drawSign($("cv"), { kg: $("kg").value, ru: $("ru").value, sub: $("sub").value, style: $("style").value, w, h });
+}
+["kg", "ru", "sub", "style", "size"].forEach((id) => $(id).addEventListener("input", render));
+$("dl").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "vyveska-" + ($("kg").value || "sign").replace(/[^\wа-яөүңё-]+/gi, "-").slice(0, 30) + ".png";
+  a.href = $("cv").toDataURL("image/png"); a.click();
+});
+const q = new URLSearchParams(location.search);
+["kg", "ru", "sub", "style"].forEach((k) => { if (q.get(k)) $(k).value = q.get(k); });
+document.fonts.ready.then(render); render();
+</script>
+</body>
+</html>
