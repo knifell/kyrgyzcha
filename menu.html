@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Меню / прайс на двух языках — Кыргызча оңой</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .menu-wrap { max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: start; }
+  .editor { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 12px; }
+  .editor h1 { font-size: 24px; }
+  .editor label { display: grid; gap: 5px; font-weight: 700; font-size: 14px; }
+  .editor input, .editor textarea { width: 100%; font: 500 15px Manrope; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  .editor textarea { min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .hint { font-size: 13px; color: var(--ink2); }
+  .sheet { background: #fffdf8; width: 100%; aspect-ratio: 210 / 297; border-radius: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 7% 8%; display: flex; flex-direction: column; color: #1d1b16; }
+  .sheet h2 { font: 800 clamp(26px, 3.4vw, 42px)/1.05 Rubik; text-align: center; }
+  .sheet .sub { text-align: center; color: #7a7262; font: 600 clamp(14px, 1.5vw, 18px) Manrope; margin: 6px 0 4%; }
+  .sec { font: 800 clamp(16px, 1.7vw, 20px) Rubik; color: #b5541c; margin: 3% 0 1.2%; border-bottom: 2px solid #b5541c; padding-bottom: 4px; }
+  .sec small { color: #7a7262; font-weight: 600; }
+  .it { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 1.1% 0; border-bottom: 1px dashed #e2dccd; }
+  .it b { font: 700 clamp(14px, 1.45vw, 18px) Rubik; }
+  .it span { color: #7a7262; font-size: clamp(12px, 1.2vw, 15px); }
+  .it em { grid-row: span 2; align-self: center; font: 800 clamp(14px, 1.5vw, 19px) Rubik; font-style: normal; }
+  .foot-note { margin-top: auto; text-align: center; color: #7a7262; font-size: clamp(11px, 1.1vw, 14px); }
+  @media print { body { background: #fff; } .top, .editor { display: none; } .menu-wrap { display: block; padding: 0; } .sheet { box-shadow: none; border-radius: 0; width: 210mm; height: 297mm; aspect-ratio: auto; } @page { size: A4; margin: 0; } }
+  @media (max-width: 860px) { .menu-wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html"><span class="mark">Кы</span>Кыргызча — оңой</a><a class="btn small" href="index.html#order">Заказать проверку</a></header>
+<div class="menu-wrap">
+  <section class="editor">
+    <h1>Меню / прайс на двух языках</h1>
+    <label>Название (кыргызча)<input id="t-kg" value="Ашкана «Самал»"></label>
+    <label>Подзаголовок (русский)<input id="t-ru" value="Кафе «Самал» · Меню"></label>
+    <label>Позиции
+      <textarea id="items"># Биринчи тамактар | Первые блюда
+Шорпо | Шурпа | 250
+Кесме | Домашняя лапша | 220
+# Экинчи тамактар | Вторые блюда
+Лагман | Лагман | 280
+Плов | Плов | 300
+Манты (5 даана) | Манты (5 шт.) | 260
+# Суусундуктар | Напитки
+Кара чай | Чёрный чай | 60
+Компот | Компот | 80</textarea></label>
+    <p class="hint">Формат: <code># Раздел кыргызча | Раздел по-русски</code>, далее строки <code>кыргызча | по-русски | цена</code>.
+      Печать: Ctrl+P → A4, «Фон» включить. ⚠️ Перевод проверяет носитель языка.</p>
+    <button class="btn" onclick="print()">Печать / сохранить PDF</button>
+  </section>
+  <section><div class="sheet" id="sheet"></div></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function render() {
+  let html = `<h2>${esc($("t-kg").value)}</h2><div class="sub">${esc($("t-ru").value)}</div>`;
+  for (const raw of $("items").value.split("\n")) {
+    const line = raw.trim(); if (!line) continue;
+    if (line.startsWith("#")) { const [kg, ru] = line.slice(1).split("|").map((s) => s.trim()); html += `<div class="sec">${esc(kg)} <small>· ${esc(ru || "")}</small></div>`; continue; }
+    const [kg, ru, price] = line.split("|").map((s) => (s || "").trim());
+    html += `<div class="it"><b>${esc(kg)}</b><em>${esc(price)}${price ? " сом" : ""}</em><span>${esc(ru)}</span></div>`;
+  }
+  html += `<div class="foot-note">Баалар сом менен · Цены в сомах</div>`;
+  $("sheet").innerHTML = html;
+}
+["t-kg", "t-ru", "items"].forEach((id) => $(id).addEventListener("input", render));
+render();
+</script>
+</body>
+</html>
